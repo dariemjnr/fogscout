@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fogscout"
+version = "0.1.0"
+description = "Find common mistakes in Battle for Wesnoth maps and scenarios before you start the game."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Naandam Dariem" }]
+requires-python = ">=3.9"
+keywords = ["wesnoth", "wml", "lint", "game-modding", "maps"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Games/Entertainment :: Turn Based Strategy",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/dariemjnr/fogscout"
+Issues = "https://github.com/dariemjnr/fogscout/issues"
+Changelog = "https://github.com/dariemjnr/fogscout/blob/main/CHANGELOG.md"
+
+[project.scripts]
+fogscout = "fogscout.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+# zip(strict=) needs Python 3.10.
+ignore = ["B905"]
