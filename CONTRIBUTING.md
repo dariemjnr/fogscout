@@ -19,7 +19,7 @@ handles fine, please tell us.
 
 ## Running the tests
 
-You need Python 3.9 or newer. There are no dependencies to install.
+You need Python 3.10 or newer. There are no dependencies to install.
 
 ```sh
 PYTHONPATH=src python3 -m unittest discover -s tests
@@ -27,7 +27,7 @@ PYTHONPATH=src python3 -m fogscout --data-dir tests/data/gamedata tests/data/bro
 ruff check src tests     # optional; CI runs it
 ```
 
-CI runs the tests with Python 3.9 to 3.13 on Linux, and on macOS and
+CI runs the tests with Python 3.10 to 3.13 on Linux, and on macOS and
 Windows. It also runs fogscout over mainline Wesnoth's data and shows the
 findings, so you can see whether a change adds noise.
 

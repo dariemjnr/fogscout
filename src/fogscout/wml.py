@@ -450,7 +450,7 @@ class _Reader:
                         text, dynamic, quoted = self.read_value()
                         values = [text] if len(keys) == 1 else _split_values(text, len(keys))
                         node = self.stack[-1]
-                        for key, value in zip(keys, values):
+                        for key, value in zip(keys, values, strict=True):
                             node.attrs.setdefault(key, []).append(
                                 Value(value, line, column, dynamic, quoted))
                         continue

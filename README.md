@@ -74,7 +74,7 @@ missing from the map.
 
 ## Install
 
-fogscout needs Python 3.9 or newer. It isn't on PyPI yet, so install it from
+fogscout needs Python 3.10 or newer. It isn't on PyPI yet, so install it from
 GitHub:
 
 ```sh

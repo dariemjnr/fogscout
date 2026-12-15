@@ -9,7 +9,7 @@ description = "Find common mistakes in Battle for Wesnoth maps and scenarios bef
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Naandam Dariem" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 keywords = ["wesnoth", "wml", "lint", "game-modding", "maps"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -35,9 +35,7 @@ where = ["src"]
 
 [tool.ruff]
 line-length = 110
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
-# zip(strict=) needs Python 3.10.
-ignore = ["B905"]
