@@ -187,6 +187,8 @@ The development branch gives the same kinds of findings, with two more keeps.
 Bug reports with a small map or scenario that shows the problem are the most
 helpful thing you can send, especially for false positives. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for how to run the tests and add a check.
+Everyone taking part is expected to follow the
+[Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

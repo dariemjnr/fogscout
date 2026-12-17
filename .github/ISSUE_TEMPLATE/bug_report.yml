@@ -1,0 +1,62 @@
+name: Bug report
+description: fogscout crashed, missed a mistake, or reported something the game handles fine.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. False positives are bugs
+        too: if fogscout reports something that works in the game, please
+        tell us.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of problem is it?
+      options:
+        - "A false positive: fogscout reports something that works in the game"
+        - "A missed mistake: the game fails but fogscout says nothing"
+        - "A crash or a wrong error message"
+        - "Something else"
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: The smallest map or scenario that shows it
+      description: Paste it here, or attach it as a file.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: What you ran and what fogscout printed
+      render: console
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: For a false positive, say how the game behaves with this file.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: fogscout version
+      description: The output of `fogscout --version`.
+    validations:
+      required: true
+  - type: input
+    id: wesnoth
+    attributes:
+      label: Wesnoth version
+      description: Needed when the problem is about terrain codes or mainline maps.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/dariemjnr/fogscout/blob/main/CODE_OF_CONDUCT.md).
+          required: true

@@ -3,6 +3,9 @@
 Thanks for helping. This guide covers how to test a change, add a check and
 send a pull request.
 
+Everyone who takes part, in issues, pull requests or anywhere else in the
+project, is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Reporting a bug
 
 Open an issue with:
@@ -51,6 +54,12 @@ PYTHONPATH=src python3 -m fogscout --data-dir wesnoth/data \
 | `src/fogscout/checks.py` | The checks and the list of them |
 | `src/fogscout/cli.py` | The command line and output formats |
 | `tests/` | Tests; sample add-ons are in `tests/data/` |
+
+## Ideas for a first change
+
+Issues labelled "good first issue" are small, well-described changes
+that are a good way to learn the code. Leave a comment on one before you
+start, so two people don't work on the same thing.
 
 ## Adding a check
 

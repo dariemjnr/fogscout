@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a new check, an output format or another improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        fogscout's checks are about mistakes the game only shows when you
+        load a scenario, and they stay quiet when they can't be sure. Things
+        that wmllint or wmlscope already check are best raised with the
+        Wesnoth project.
+  - type: textarea
+    id: mistake
+    attributes:
+      label: What mistake should fogscout catch, or what would you like it to do?
+      description: For a new check, say what goes wrong in the game when the mistake is there.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: An example
+      description: A small piece of WML or a map that has the mistake, and the message you'd like to see.
+      render: text
+  - type: textarea
+    id: false-positives
+    attributes:
+      label: When could it be wrong?
+      description: Cases where the same pattern is fine, such as macros, variables or Lua, so the check can stay quiet there.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you like to work on this?
+      options:
+        - "Yes, I'd like to send a pull request"
+        - "Maybe, with some guidance"
+        - "No"
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      options:
+        - label: I agree to follow this project's [Code of Conduct](https://github.com/dariemjnr/fogscout/blob/main/CODE_OF_CONDUCT.md).
+          required: true
