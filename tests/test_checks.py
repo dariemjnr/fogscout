@@ -266,6 +266,23 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(out.strip().splitlines()), len(CHECKS))
 
+    def test_list_checks_json(self):
+        code, out, err = self.call("--list-checks", "--format", "json")
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        checks = json.loads(out)
+        self.assertEqual(len(checks), len(CHECKS))
+        for item, check in zip(checks, CHECKS):
+            self.assertEqual(item, {
+                "name": check.name,
+                "severity": check.severity,
+                "summary": check.summary,
+            })
+
+    def test_github_list_checks_keeps_text_table(self):
+        self.assertEqual(self.call("--list-checks", "--format", "github"),
+                         self.call("--list-checks", "--format", "text"))
+
 
 if __name__ == "__main__":
     unittest.main()

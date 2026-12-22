@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `--list-checks --format json` lists check names, severities and summaries as JSON.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added
