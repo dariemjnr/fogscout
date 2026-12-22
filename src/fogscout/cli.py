@@ -47,7 +47,16 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def list_checks(out: TextIO) -> None:
+def list_checks(out: TextIO, *, as_json: bool = False) -> None:
+    if as_json:
+        json.dump([{
+            "name": check.name,
+            "severity": check.severity,
+            "summary": check.summary,
+        } for check in CHECKS], out, indent=2)
+        out.write("\n")
+        return
+
     width = max(len(c.name) for c in CHECKS)
     for check in CHECKS:
         out.write("%-*s  %-7s  %s\n" % (width, check.name, check.severity, check.summary))
@@ -104,7 +113,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.list_checks:
-        list_checks(sys.stdout)
+        list_checks(sys.stdout, as_json=args.format == "json")
         return EXIT_CLEAN
 
     disabled = set()

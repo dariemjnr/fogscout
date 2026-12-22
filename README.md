@@ -38,7 +38,9 @@ by the Battle for Wesnoth project.
 | `side-without-start` | warning | A leader with no `x,y` and no matching starting position, who ends up on the recall list |
 | `unknown-event` | warning | An `[event]` name that looks like a misspelled built-in event, such as `prestrat` or `turn2` |
 
-`fogscout --list-checks` prints the same list.
+`fogscout --list-checks` prints the same list. For scripts and editors,
+`fogscout --list-checks --format json` returns an array in the same order.
+Each entry has `name`, `severity` and `summary` fields.
 
 Maps are checked both as `.map` files and as inline `map_data=` in a
 scenario. The scenario checks look at the scenario's map, so a side is
