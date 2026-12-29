@@ -6,6 +6,11 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `location-off-map` warning for `[side]`, `[unit]`, `[item]` and `[label]`
+  placements with plain numeric `x,y` outside a scenario's playable map area.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

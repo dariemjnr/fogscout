@@ -37,6 +37,7 @@ by the Battle for Wesnoth project.
 | `side-order` | error | A `[side]` whose `side=` doesn't match its place. The game stops with "Invalid side definition" |
 | `side-without-start` | warning | A leader with no `x,y` and no matching starting position, who ends up on the recall list |
 | `unknown-event` | warning | An `[event]` name that looks like a misspelled built-in event, such as `prestrat` or `turn2` |
+| `location-off-map` | warning | A `[side]`, `[unit]`, `[item]` or `[label]` placed with `x,y` outside the scenario's playable map area |
 
 `fogscout --list-checks` prints the same list.
 

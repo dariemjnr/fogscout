@@ -44,6 +44,8 @@ class SampleAddonTests(unittest.TestCase):
             ("02_No_Map.cfg", 5, "missing-map-file"),
             ("03_Unclosed.cfg", 6, "wml-syntax"),
             ("04_Inline.cfg", 16, "side-without-start"),
+            ("04_Inline.cfg", 23, "location-off-map"),
+            ("05_Off_Map.cfg", 19, "location-off-map"),
         ])
 
     def test_every_check_is_exercised(self):
@@ -198,6 +200,51 @@ class TempAddonTests(unittest.TestCase):
         """)
         self.assertEqual(found, [])
 
+    def test_location_off_map_tags_and_skips(self):
+        found = self.scenario("""\
+            map_file=m.map
+            [side]
+                side=1
+                no_leader=yes
+                x=0
+                y=1
+            [/side]
+            [event]
+                name=prestart
+                [item]
+                    x=2
+                    y=3
+                [/item]
+                [label]
+                    x=3
+                    y=1
+                [/label]
+                [unit]
+                    type=Spearman
+                    x=2
+                    y=2
+                [/unit]
+                [unit]
+                    type=Spearman
+                    x=$spawn_x
+                    y=99
+                [/unit]
+                [unit]
+                    type=Spearman
+                    x=1,2
+                    y=99
+                [/unit]
+            [/event]
+        """)
+        self.assertEqual(
+            found,
+            [
+                ("s.cfg", 7, "location-off-map"),
+                ("s.cfg", 13, "location-off-map"),
+                ("s.cfg", 17, "location-off-map"),
+            ],
+        )
+
 
 class EventNameTests(unittest.TestCase):
     def test_builtin(self):
@@ -234,7 +281,7 @@ class CommandLineTests(unittest.TestCase):
         code, out, _ = self.call("--data-dir", GAME_DATA, os.path.join(DATA, "broken"))
         self.assertEqual(code, 1)
         self.assertIn("error [side-order]", out)
-        self.assertTrue(out.rstrip().endswith("6 errors, 7 warnings"))
+        self.assertTrue(out.rstrip().endswith("6 errors, 9 warnings"))
 
     def test_errors_only_and_exit_zero(self):
         code, out, _ = self.call("--data-dir", GAME_DATA, "--errors-only", "--exit-zero",
@@ -247,7 +294,7 @@ class CommandLineTests(unittest.TestCase):
                                  os.path.join(DATA, "broken"))
         data = json.loads(out)
         self.assertEqual(code, 1)
-        self.assertEqual(len(data), 13)
+        self.assertEqual(len(data), 15)
         self.assertEqual(set(data[0]), {"path", "line", "column", "severity", "check", "message"})
 
     def test_github(self):

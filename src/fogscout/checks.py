@@ -45,6 +45,9 @@ CHECKS = [
     Check("unknown-event", "warning",
           "An [event] name the game never fires and nothing here fires, that "
           "looks like a misspelled built-in event."),
+    Check("location-off-map", "warning",
+          "A [side], [unit], [item] or [label] placed with x,y outside the "
+          "scenario's playable map area."),
 ]
 CHECKS_BY_NAME = {c.name: c for c in CHECKS}
 
@@ -340,6 +343,7 @@ class Project:
         self.check_side_order(document, scenario, sides)
         if game_map is not None and map_known and game_map.rectangular:
             self.check_side_starts(document, scenario, sides, game_map)
+            self.check_locations(document, scenario, game_map)
 
     def scenario_map(self, document: wml.Document,
                      scenario: wml.Node) -> Tuple[Optional[maps.GameMap], bool]:
@@ -491,6 +495,28 @@ class Project:
                         "and the leader has no x,y; the leader will be put on the "
                         "recall list instead of the map" % (number, number))
 
+    def check_locations(self, document: wml.Document, scenario: wml.Node,
+                        game_map: maps.GameMap) -> None:
+        height = len(game_map.rows) - 2 * maps.BORDER
+        width = (len(game_map.rows[0]) - 2 * maps.BORDER) if game_map.rows else 0
+        if width <= 0 or height <= 0:
+            return
+        for node in scenario.walk():
+            if node.tag not in _LOCATION_TAGS:
+                continue
+            xv = node.get("x")
+            yv = node.get("y")
+            if xv is None or yv is None or xv.dynamic or yv.dynamic:
+                continue
+            xt = xv.text.strip()
+            yt = yv.text.strip()
+            if not (_PLAIN_INT.fullmatch(xt) and _PLAIN_INT.fullmatch(yt)):
+                continue
+            x, y = int(xt), int(yt)
+            if x < 1 or x > width or y < 1 or y > height:
+                self.report(document.path, xv.line, xv.column, "location-off-map",
+                            "x,y=%d,%d is outside this %dx%d map" % (x, y, width, height))
+
     # -- events ------------------------------------------------------------------
 
     def check_events(self, document: wml.Document) -> None:
@@ -510,6 +536,10 @@ class Project:
                             "the game never fires an event called %r and nothing "
                             "here fires it with [fire_event]; did you mean %r?"
                             % (name, better.replace("_", " ")))
+
+
+_LOCATION_TAGS = ("side", "unit", "item", "label")
+_PLAIN_INT = re.compile(r"-?\d+")
 
 
 def _may_add_sides(macro_text: str) -> bool:
