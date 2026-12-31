@@ -160,7 +160,7 @@ def write_github(findings: List[Finding], out: TextIO) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    settings = _read_settings(parser)
+    settings = {} if args.list_checks else _read_settings(parser)
     if args.format is None:
         args.format = settings.get("format", "text")
     if args.data_dir is None:

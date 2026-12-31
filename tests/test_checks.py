@@ -326,6 +326,18 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(self.call(os.path.join(DATA, "nowhere"))[0], 2)
         self.assertEqual(self.call("--data-dir", DATA, DATA)[0], 2)
 
+    def test_list_checks_ignores_broken_settings(self):
+        for name, text in ((".fogscout.toml", 'disable = ["typo"]'),
+                           ("pyproject.toml", "[tool.fogscout]\ndisable = [")):
+            with self.subTest(name=name):
+                root = self.settings_dir()
+                (root / name).write_text(text, encoding="utf-8")
+                (root / "child").mkdir()
+                os.chdir(root / "child")
+                code, out, err = self.call("--list-checks")
+                self.assertEqual((code, err), (0, ""))
+                self.assertEqual([line.split()[0] for line in out.splitlines()], [c.name for c in CHECKS])
+
     def test_list_checks(self):
         code, out, _ = self.call("--list-checks")
         self.assertEqual(code, 0)
