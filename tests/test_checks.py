@@ -47,6 +47,7 @@ class SampleAddonTests(unittest.TestCase):
             ("02_No_Map.cfg", 5, "missing-map-file"),
             ("03_Unclosed.cfg", 6, "wml-syntax"),
             ("04_Inline.cfg", 16, "side-without-start"),
+            ("05_Fired_Event.cfg", 15, "fired-event-without-handler"),
         ])
 
     def test_every_check_is_exercised(self):
@@ -201,6 +202,22 @@ class TempAddonTests(unittest.TestCase):
         """)
         self.assertEqual(found, [])
 
+    def test_fired_event_without_handler_skips_lua_and_dynamic(self):
+        self.write("events.lua", 'wesnoth.game_events.add({name = "custom_lua"})\n')
+        found = self.scenario("""\
+            map_file=m.map
+            [event]
+                name=prestart
+                [fire_event]
+                    name=custom_lua
+                [/fire_event]
+                [fire_event]
+                    name=$dynamic_evt
+                [/fire_event]
+            [/event]
+        """)
+        self.assertEqual(found, [])
+
 
 class EventNameTests(unittest.TestCase):
     def test_builtin(self):
@@ -299,7 +316,7 @@ class CommandLineTests(unittest.TestCase):
         code, out, _ = self.call("--data-dir", GAME_DATA, os.path.join(DATA, "broken"))
         self.assertEqual(code, 1)
         self.assertIn("error [side-order]", out)
-        self.assertTrue(out.rstrip().endswith("6 errors, 7 warnings"))
+        self.assertTrue(out.rstrip().endswith("6 errors, 8 warnings"))
 
     def test_errors_only_and_exit_zero(self):
         code, out, _ = self.call("--data-dir", GAME_DATA, "--errors-only", "--exit-zero",
@@ -312,7 +329,7 @@ class CommandLineTests(unittest.TestCase):
                                  os.path.join(DATA, "broken"))
         data = json.loads(out)
         self.assertEqual(code, 1)
-        self.assertEqual(len(data), 13)
+        self.assertEqual(len(data), 14)
         self.assertEqual(set(data[0]), {"path", "line", "column", "severity", "check", "message"})
 
     def test_github(self):

@@ -8,6 +8,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `fired-event-without-handler` warning for `[fire_event]` names that have no
+  matching `[event]` handler and aren't built-in events (with suggestions and
+  automatic skipping when variables/macros or Lua event registration are used).
+
+### Added
+
 - Read defaults for `--disable`, `--data-dir`, `--errors-only` and `--format`
   from `.fogscout.toml` or `pyproject.toml` on Python 3.11 and newer (#7).
 

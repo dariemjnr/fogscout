@@ -45,6 +45,9 @@ CHECKS = [
     Check("unknown-event", "warning",
           "An [event] name the game never fires and nothing here fires, that "
           "looks like a misspelled built-in event."),
+    Check("fired-event-without-handler", "warning",
+          "A [fire_event] name with no matching [event] handler and no built-in "
+          "event of that name."),
 ]
 CHECKS_BY_NAME = {c.name: c for c in CHECKS}
 
@@ -75,6 +78,7 @@ _LUA_FIRE = [
     re.compile(r"""(?:fire_event|game_events\.fire|wesnoth\.fire)\s*\(\s*["']([^"'\n]+)["']"""),
     re.compile(r"""fire_event["']?\s*[,\]]?\s*\{[^}]*?\bname\s*=\s*["']([^"'\n]+)["']"""),
 ]
+_LUA_ADD_EVENT = re.compile(r"""(?:game_events\.add|add_event_handler)\b""")
 _WML_FIRE_BLOCK = re.compile(r"\[fire_event\](.*?)\[/fire_event\]", re.S)
 _WML_NAME = re.compile(r"""^[ \t]*name[ \t]*=[ \t]*_?[ \t]*"?([^"\n#]+)""", re.M)
 
@@ -133,6 +137,8 @@ class Project:
         self.binary_paths: List[str] = []
         self.addon_dirs: Dict[str, str] = {}
         self.fired: Set[str] = set()
+        self.event_handlers: Set[str] = set()
+        self.lua_defines_events: bool = False
         # macro name -> index of the argument that is an event name it fires
         self.firing_macros: Dict[str, int] = {"CALL_FUNCTION": 0}
 
@@ -192,6 +198,12 @@ class Project:
                 value = node.get("name")
                 if value is not None and not value.dynamic:
                     self.fired.update(events.standardize(n) for n in events.split_names(value.text))
+            elif node.tag == "event":
+                value = node.get("name")
+                if value is not None and not value.dynamic:
+                    self.event_handlers.update(
+                        events.standardize(n) for n in events.split_names(value.text)
+                    )
             for text, _line in node.macros:
                 self._collect_macro_call(text)
             for values in node.attrs.values():
@@ -237,6 +249,8 @@ class Project:
                 self.fired.update(events.standardize(n) for n in events.split_names(arg))
 
     def _collect_fired(self, text: str) -> None:
+        if _LUA_ADD_EVENT.search(text):
+            self.lua_defines_events = True
         for block in _WML_FIRE_BLOCK.findall(text):
             for name in _WML_NAME.findall(block):
                 self.fired.update(events.standardize(n) for n in events.split_names(name))
@@ -280,6 +294,7 @@ class Project:
                 self.check_map(path, game_map)
         for document in self.documents.values():
             self.check_events(document)
+            self.check_fired_events(document)
             for node in document.root.children:
                 if node.tag in SCENARIO_TAGS:
                     self.check_scenario(document, node)
@@ -510,6 +525,34 @@ class Project:
                             "the game never fires an event called %r and nothing "
                             "here fires it with [fire_event]; did you mean %r?"
                             % (name, better.replace("_", " ")))
+
+    def check_fired_events(self, document: wml.Document) -> None:
+        if self.lua_defines_events:
+            return
+        for node in self._all_nodes(document):
+            if node.tag != "fire_event":
+                continue
+            value = node.get("name")
+            if value is None or value.dynamic:
+                continue
+            if "{" in value.text or "$" in value.text:
+                continue
+            for name in events.split_names(value.text):
+                if events.is_builtin(name) or events.standardize(name) in self.event_handlers:
+                    continue
+                better = events.suggestion(name, self.event_handlers)
+                if better is not None:
+                    message = (
+                        "nothing handles an event called %r and it isn't a built-in "
+                        "event; did you mean %r?" % (name, better.replace("_", " "))
+                    )
+                else:
+                    message = (
+                        "nothing handles an event called %r and it isn't a built-in event"
+                        % (name,)
+                    )
+                self.report(document.path, value.line, value.column, "fired-event-without-handler",
+                            message)
 
 
 def _may_add_sides(macro_text: str) -> bool:
