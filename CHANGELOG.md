@@ -8,6 +8,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `--statistics` prints a summary of how many findings each check
+  produced (text format only).
 - Read defaults for `--disable`, `--data-dir`, `--errors-only` and `--format`
   from `.fogscout.toml` or `pyproject.toml` on Python 3.11 and newer (#7).
 

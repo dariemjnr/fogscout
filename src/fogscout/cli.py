@@ -45,6 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--format", choices=FORMATS,
                         help="output format; github writes annotations for "
                              "GitHub Actions (default: text)")
+    parser.add_argument("--statistics", action="store_true",
+                        help="print a summary of how many findings each check "
+                             "produced, most findings first (ignored with --format json and github)")
     parser.add_argument("--exit-zero", action="store_true",
                         help="exit with status 0 even when something is found")
     parser.add_argument("--list-checks", action="store_true",
@@ -118,10 +121,17 @@ def _display_path(path: str) -> str:
     return path if relative.startswith("..") else relative
 
 
-def write_text(findings: List[Finding], out: TextIO) -> None:
+def write_text(findings: List[Finding], out: TextIO, statistics: bool = False) -> None:
     for f in findings:
         out.write("%s:%d:%d: %s [%s] %s\n" % (
             _display_path(f.path), f.line, f.column, f.severity, f.check, f.message))
+    if statistics and findings:
+        counts = {}
+        for f in findings:
+            counts[f.check] = counts.get(f.check, 0) + 1
+        out.write("\nStatistics:\n")
+        for check in sorted(counts, key=lambda check: (-counts[check], check)):
+            out.write("  %s: %d\n" % (check, counts[check]))
     if findings:
         errors = sum(1 for f in findings if f.severity == "error")
         warnings = len(findings) - errors
@@ -202,7 +212,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     elif args.format == "github":
         write_github(findings, sys.stdout)
     else:
-        write_text(findings, sys.stdout)
+        write_text(findings, sys.stdout, statistics=args.statistics)
     if findings and not args.exit_zero:
         return EXIT_FINDINGS
     return EXIT_CLEAN

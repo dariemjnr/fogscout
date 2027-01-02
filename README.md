@@ -105,6 +105,7 @@ fogscout --format json My_Campaign
 | `--disable CHECK` | Turn off a check. Give it more than once or as a comma-separated list |
 | `--errors-only` | Report only problems that stop the game loading |
 | `--format text\|json\|github` | Output format. `github` writes annotations for GitHub Actions |
+| `--statistics` | Print a summary of how many findings each check produced, most findings first (ignored with --format json and github) |
 | `--exit-zero` | Exit with status 0 even when something is found |
 | `--list-checks` | List all checks without reading settings, then exit |
 
