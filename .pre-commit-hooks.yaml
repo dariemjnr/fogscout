@@ -1,0 +1,6 @@
+- id: fogscout
+  name: fogscout
+  description: Find common mistakes in Battle for Wesnoth maps and scenarios.
+  entry: fogscout
+  language: python
+  files: \.(cfg|map)$

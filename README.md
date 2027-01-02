@@ -193,6 +193,23 @@ turn it on, check out the game's data with a sparse checkout of
 [wesnoth/wesnoth](https://github.com/wesnoth/wesnoth) and pass its `data`
 folder with `--data-dir`. This project's own CI shows how.
 
+## Using it with pre-commit
+
+With [pre-commit](https://pre-commit.com/), add fogscout to your add-on's
+`.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/dariemjnr/fogscout
+    rev: v0.1.0
+    hooks:
+      - id: fogscout
+```
+
+The hook runs only when `.cfg` or `.map` files change. As in CI,
+`unknown-terrain` needs `--data-dir` (via `args:`) or `WESNOTH_DATA_DIR`
+pointing at your game's `data` folder.
+
 ## Results on mainline Wesnoth
 
 fogscout's CI runs it over all of mainline's campaigns, multiplayer maps, AI
