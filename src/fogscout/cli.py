@@ -107,7 +107,15 @@ def _validate_settings(parser: argparse.ArgumentParser, path: Path, settings: di
             parser.error(f"{path}: unknown setting: {key}")
 
 
-def list_checks(out: TextIO) -> None:
+def list_checks(out: TextIO, fmt: str = "text") -> None:
+    if fmt == "json":
+        json.dump(
+            [{"name": c.name, "severity": c.severity, "summary": c.summary} for c in CHECKS],
+            out,
+            indent=2,
+        )
+        out.write("\n")
+        return
     width = max(len(c.name) for c in CHECKS)
     for check in CHECKS:
         out.write("%-*s  %-7s  %s\n" % (width, check.name, check.severity, check.summary))
@@ -180,7 +188,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.disable is None:
         args.disable = settings.get("disable", [])
     if args.list_checks:
-        list_checks(sys.stdout)
+        list_checks(sys.stdout, fmt=args.format)
         return EXIT_CLEAN
 
     disabled = set()
